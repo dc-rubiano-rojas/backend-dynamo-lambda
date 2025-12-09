@@ -1,0 +1,27 @@
+{
+  "unknown": {
+    "versionFramework": "4.22.0",
+    "dashboard": {
+      "isEnabledForService": false,
+      "requiredAuthentication": false,
+      "orgFeaturesInUse": null,
+      "orgObservabilityIntegrations": null,
+      "serviceAppId": null,
+      "serviceProvider": null,
+      "instanceParameters": null
+    },
+    "command": [
+      "login"
+    ],
+    "options": {},
+    "orgId": "b9f20f5d-ccec-4a3d-9e11-79d545db15cd",
+    "orgName": "danrubiano01",
+    "userId": "nKTNgQfrs9SbS5Jr4x",
+    "userName": "danrubiano01",
+    "serviceProviderAwsCfStackId": null,
+    "serviceProviderAwsCfStackCreated": null,
+    "serviceProviderAwsCfStackUpdated": null,
+    "serviceProviderAwsCfStackStatus": null,
+    "serviceProviderAwsCfStackOutputs": null
+  }
+}

@@ -1,0 +1,78 @@
+services:
+  # 🧱 DynamoDB Local
+  dynamodb-local:
+    image: amazon/dynamodb-local
+    container_name: dynamodb-local
+    command: "-jar DynamoDBLocal.jar -sharedDb -dbPath /home/dynamodblocal/data"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./dynamodb_data:/home/dynamodblocal/data
+    networks:
+      - app-network
+
+  # ⚙️ Backend (Node.js)
+  backend:
+    build:
+      context: ./backend-hex
+      dockerfile: Dockerfile
+    container_name: backend
+    env_file:
+      - ./backend-hex/.env
+    ports:
+      - "4000:4000"
+    depends_on:
+      - dynamodb-local
+    networks:
+      - app-network
+    command: sh -c "npm install && npm run seed && npm run start:dev"
+    environment:
+      AWS_REGION: us-east-1
+      DYNAMO_ENDPOINT: http://dynamodb-local:8000
+      PORT: 4000
+      JWT_SECRET: secret-key-dev
+      AWS_ACCESS_KEY_ID: secret
+      AWS_SECRET_ACCESS_KEY: secret
+      DYNAMO_PRODUCTS_TABLE: Products
+      DYNAMO_CARTS_TABLE: Carts
+      DYNAMO_ORDERS_TABLE: Orders
+      DYNAMO_USERS_TABLE: Users
+      NODE_ENV: local
+
+  # 🧠 Lambda Local (Serverless Offline)
+#  lambda:
+#    build:
+#      context: ./lambda-demo
+#      dockerfile: Dockerfile
+#    container_name: lambda-local
+#    ports:
+#      - "4001:4001"
+#    depends_on:
+#      - dynamodb-local
+#    networks:
+#      - app-network
+#    environment:
+#      AWS_REGION: us-east-1
+#      DYNAMO_ENDPOINT: http://dynamodb-local:8000
+#    command: sh -c "npm install && npx serverless offline --host 0.0.0.0 --port 4001"
+
+  # 💻 Frontend (Next.js)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      NEXT_PUBLIC_LAMBDA_API_URL: http://localhost:4001
+    command: sh -c "npm install && npm run dev"
+
+networks:
+  app-network:
+    driver: bridge

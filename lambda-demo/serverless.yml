@@ -1,0 +1,38 @@
+service: lambda-demo
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  environment:
+    JWT_SECRET: secret-key-dev
+
+custom:
+  serverless-offline:
+    httpPort: 4001
+    lambdaPort: 4002  # opcional, para separar puerto interno de Lambdas
+
+plugins:
+  - serverless-offline
+
+functions:
+  register:
+    handler: handler.register
+    events:
+      - httpApi:
+          path: /register
+          method: post
+
+  login:
+    handler: handler.login
+    events:
+      - httpApi:
+          path: /login
+          method: post
+
+  protected:
+    handler: handler.protectedRoute
+    events:
+      - httpApi:
+          path: /protected
+          method: get
